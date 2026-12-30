@@ -18,6 +18,11 @@ on:
 permissions:
   contents: read
 
+# Queue rather than cancel, so overlapping runs can't both open a drift issue.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   check-drift:
     runs-on: ubuntu-latest
@@ -30,6 +35,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Compare pinned SHA against upstream HEAD
         id: compare
